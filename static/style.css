@@ -1,0 +1,225 @@
+/* -----------------------------
+   GLOBAL RESET & BASE STYLES
+------------------------------ */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f2f2f2;
+  color: #222;
+}
+
+/* -----------------------------
+   PAGE HEADING
+------------------------------ */
+h1 {
+  text-align: center;
+  margin-bottom: 25px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+/* -----------------------------
+   MAIN CONTAINER
+------------------------------ */
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* -----------------------------
+   FORM GROUPS
+------------------------------ */
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* -----------------------------
+   LABEL POSITION SELECTOR
+------------------------------ */
+.label-selector {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.label-selector label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: normal;
+  background: #fafafa;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.label-selector input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* -----------------------------
+   BUTTON GROUP
+------------------------------ */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+/* Generate PDF */
+.btn-generate {
+  background-color: #007bff;
+  color: #ffffff;
+}
+
+.btn-generate:hover {
+  background-color: #0056b3;
+}
+
+/* Clear Selected */
+.btn-clear {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+.btn-clear:hover {
+  background-color: #b02a37;
+}
+
+/* Clear All */
+.btn-reset {
+  background-color: #6c757d;
+  color: #ffffff;
+}
+
+.btn-reset:hover {
+  background-color: #545b62;
+}
+
+/* -----------------------------
+   OPTIONAL A4 PREVIEW (FUTURE)
+------------------------------ */
+.a4-preview {
+  margin-top: 30px;
+  padding: 10mm;
+  background: #ffffff;
+  border: 1px solid #ccc;
+  width: 210mm;
+  height: 297mm;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 5mm;
+}
+
+.preview-label {
+  border: 1px dashed #999;
+  padding: 4mm;
+  font-size: 11px;
+}
+
+/* -----------------------------
+   MULTI-PAGE INDICATOR (FUTURE)
+------------------------------ */
+.page-indicator {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* -----------------------------
+   RESPONSIVE (MOBILE SAFE)
+------------------------------ */
+@media (max-width: 768px) {
+  .label-selector {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .container {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .label-selector {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  button {
+    width: 100%;
+  }
+}
+
+/* -----------------------------
+   PRINT SETTINGS
+------------------------------ */
+@media print {
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  .container,
+  h1,
+  .btn-group {
+    display: none;
+  }
+
+  .a4-preview {
+    display: grid;
+    border: none;
+  }
+}

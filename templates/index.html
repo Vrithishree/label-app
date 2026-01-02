@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Label Generator</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+  <h1>Label Generator (2 × 6 A4)</h1>
+
+  <div class="container">
+
+    <!-- INPUT FIELDS -->
+    <div class="form-group">
+      <label for="srNo">SR NO</label>
+      <input type="text" id="srNo">
+    </div>
+
+    <div class="form-group">
+      <label for="item">ITEM</label>
+      <input type="text" id="item">
+    </div>
+
+    <div class="form-group">
+      <label for="description">DESCRIPTION</label>
+      <textarea id="description" rows="2"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="size">SIZE</label>
+      <input type="text" id="size">
+    </div>
+
+    <div class="form-group">
+      <label for="packQty">PACK QTY</label>
+      <input type="text" id="packQty">
+    </div>
+
+    <div class="form-group">
+      <label for="copies">Number of copies per selected label</label>
+      <input type="number" id="copies" value="1" min="1">
+    </div>
+
+    <!-- LABEL POSITION SELECTION -->
+    <div class="form-group">
+      <label>Select label positions (1–12)</label>
+
+      <div class="label-selector">
+        <label><input type="checkbox" value="1"> 1</label>
+        <label><input type="checkbox" value="2"> 2</label>
+        <label><input type="checkbox" value="3"> 3</label>
+        <label><input type="checkbox" value="4"> 4</label>
+        <label><input type="checkbox" value="5"> 5</label>
+        <label><input type="checkbox" value="6"> 6</label>
+        <label><input type="checkbox" value="7"> 7</label>
+        <label><input type="checkbox" value="8"> 8</label>
+        <label><input type="checkbox" value="9"> 9</label>
+        <label><input type="checkbox" value="10"> 10</label>
+        <label><input type="checkbox" value="11"> 11</label>
+        <label><input type="checkbox" value="12"> 12</label>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="btn-group">
+      <button class="btn-generate" onclick="generatePDF()">Generate PDF</button>
+      <button class="btn-clear" onclick="clearSelectedLabels()">Clear Selected Labels</button>
+      <button class="btn-reset" onclick="clearAll()">Clear All</button>
+    </div>
+
+  </div>
+
+  <!-- ✅ EXTERNAL JAVASCRIPT -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
