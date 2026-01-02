@@ -3,12 +3,13 @@ from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 import io
+from collections import defaultdict
 
 app = Flask(__name__)
 
-# -------------------------
-# PAGE & LABEL CONFIG
-# -------------------------
+# -------------------------------------------------
+# PAGE & LABEL CONFIGURATION
+# -------------------------------------------------
 PAGE_WIDTH, PAGE_HEIGHT = A4
 
 COLS = 2
@@ -22,9 +23,9 @@ LABEL_WIDTH = (PAGE_WIDTH - 2 * MARGIN - GAP) / COLS
 LABEL_HEIGHT = (PAGE_HEIGHT - 2 * MARGIN - (ROWS - 1) * GAP) / ROWS
 
 
-# -------------------------
+# -------------------------------------------------
 # HELPERS
-# -------------------------
+# -------------------------------------------------
 def get_label_position(position):
     """
     Maps label number (1–12) to x, y coordinates
@@ -43,60 +44,77 @@ def get_label_position(position):
     return x, y
 
 
-def chunk_list(data, size):
-    """Split list into chunks of given size"""
-    for i in range(0, len(data), size):
-        yield data[i:i + size]
-
-
-# -------------------------
+# -------------------------------------------------
 # ROUTES
-# -------------------------
-@app.route('/')
+# -------------------------------------------------
+@app.route("/")
 def home():
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-@app.route('/generate', methods=['POST'])
+@app.route("/generate", methods=["POST"])
 def generate_pdf():
-    data = request.json
+    """
+    Expected JSON:
+    {
+      "labels": [
+        {
+          "page": 1,
+          "position": 3,
+          "srNo": "...",
+          "item": "...",
+          "description": "...",
+          "size": "...",
+          "packQty": "..."
+        }
+      ]
+    }
+    """
 
-    sr_no = data.get('srNo', '')
-    item = data.get('item', '')
-    description = data.get('description', '')
-    size = data.get('size', '')
-    pack_qty = data.get('packQty', '')
-    labels = data.get('labels', [])
+    data = request.json
+    labels = data.get("labels", [])
+
+    if not labels:
+        return "No label data provided", 400
+
+    # Group labels by page number
+    pages = defaultdict(list)
+    for label in labels:
+        page = label.get("page", 1)
+        pages[page].append(label)
 
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=A4)
 
-    pages = list(chunk_list(labels, LABELS_PER_PAGE))
+    # Process pages in order
+    for page_number in sorted(pages.keys()):
+        page_labels = pages[page_number]
 
-    for page_index, page_labels in enumerate(pages):
-        for pos in page_labels:
-            if pos < 1 or pos > 12:
+        for label in page_labels:
+            position = label.get("position")
+
+            if not position or not (1 <= position <= 12):
                 continue
 
-            x, y = get_label_position(pos)
+            x, y = get_label_position(position)
 
             # Draw label border
             c.rect(x, y, LABEL_WIDTH, LABEL_HEIGHT)
 
-            # Text positioning
             text_x = x + 5
             text_y = y + LABEL_HEIGHT - 12
 
             c.setFont("Helvetica", 9)
-            c.drawString(text_x, text_y, f"SR NO: {sr_no}")
-            c.drawString(text_x, text_y - 12, f"ITEM: {item}")
-            c.drawString(text_x, text_y - 24, f"DESC: {description}")
-            c.drawString(text_x, text_y - 36, f"SIZE: {size}")
-            c.drawString(text_x, text_y - 48, f"PACK QTY: {pack_qty}")
 
-        # Add new page if not last
-        if page_index < len(pages) - 1:
-            c.showPage()
+            # Draw label content
+            c.drawString(text_x, text_y, f"SR NO: {label.get('srNo', '')}")
+            c.drawString(text_x, text_y - 12, f"ITEM: {label.get('item', '')}")
+            c.drawString(text_x, text_y - 24, f"DESC: {label.get('description', '')}")
+            c.drawString(text_x, text_y - 36, f"SIZE: {label.get('size', '')}")
+            c.drawString(text_x, text_y - 48, f"PACK QTY: {label.get('packQty', '')}")
+
+        # New A4 sheet for next page
+        c.showPage()
 
     c.save()
     buffer.seek(0)
@@ -109,8 +127,8 @@ def generate_pdf():
     )
 
 
-# -------------------------
-# RUN LOCALLY
-# -------------------------
+# -------------------------------------------------
+# LOCAL RUN
+# -------------------------------------------------
 if __name__ == "__main__":
     app.run(debug=True)

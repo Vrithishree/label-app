@@ -1,6 +1,6 @@
-/* -----------------------------
-   GLOBAL RESET & BASE STYLES
------------------------------- */
+/* =========================================================
+   GLOBAL RESET
+========================================================= */
 * {
   box-sizing: border-box;
 }
@@ -13,31 +13,43 @@ body {
   color: #222;
 }
 
-/* -----------------------------
-   PAGE HEADING
------------------------------- */
+/* =========================================================
+   PAGE TITLE
+========================================================= */
 h1 {
   text-align: center;
-  margin-bottom: 25px;
   font-size: 26px;
   font-weight: 600;
+  margin-bottom: 20px;
 }
 
-/* -----------------------------
-   MAIN CONTAINER
------------------------------- */
-.container {
-  max-width: 900px;
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+  max-width: 1400px;
   margin: auto;
+}
+
+/* =========================================================
+   LEFT PANEL – FORM
+========================================================= */
+.form-panel {
   background: #ffffff;
-  padding: 24px;
+  padding: 20px;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* -----------------------------
-   FORM GROUPS
------------------------------- */
+.form-panel h2 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
 .form-group {
   margin-bottom: 14px;
 }
@@ -45,8 +57,8 @@ h1 {
 label {
   display: block;
   font-weight: 600;
-  margin-bottom: 5px;
   font-size: 14px;
+  margin-bottom: 5px;
 }
 
 input,
@@ -68,57 +80,26 @@ textarea {
   resize: vertical;
 }
 
-/* -----------------------------
-   LABEL POSITION SELECTOR
------------------------------- */
-.label-selector {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+/* =========================================================
+   BUTTONS
+========================================================= */
+.btn-group {
+  display: flex;
   gap: 10px;
+  flex-wrap: wrap;
   margin-top: 10px;
 }
 
-.label-selector label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: normal;
-  background: #fafafa;
-  padding: 6px 8px;
-  border-radius: 4px;
-  border: 1px solid #ddd;
-  cursor: pointer;
-}
-
-.label-selector input[type="checkbox"] {
-  cursor: pointer;
-}
-
-/* -----------------------------
-   BUTTON GROUP
------------------------------- */
-.btn-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 20px;
-}
-
 button {
-  padding: 10px 18px;
+  padding: 8px 16px;
   font-size: 14px;
   font-weight: 600;
   border-radius: 4px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition: background-color 0.2s ease;
 }
 
-button:active {
-  transform: scale(0.97);
-}
-
-/* Generate PDF */
 .btn-generate {
   background-color: #007bff;
   color: #ffffff;
@@ -128,7 +109,6 @@ button:active {
   background-color: #0056b3;
 }
 
-/* Clear Selected */
 .btn-clear {
   background-color: #dc3545;
   color: #ffffff;
@@ -138,7 +118,6 @@ button:active {
   background-color: #b02a37;
 }
 
-/* Clear All */
 .btn-reset {
   background-color: #6c757d;
   color: #ffffff;
@@ -148,78 +127,129 @@ button:active {
   background-color: #545b62;
 }
 
-/* -----------------------------
-   OPTIONAL A4 PREVIEW (FUTURE)
------------------------------- */
-.a4-preview {
-  margin-top: 30px;
-  padding: 10mm;
+/* =========================================================
+   HINT TEXT
+========================================================= */
+.hint {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #555;
+}
+
+/* =========================================================
+   RIGHT PANEL – PREVIEW
+========================================================= */
+.preview-panel {
   background: #ffffff;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.preview-panel h2 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+/* =========================================================
+   PAGE CONTROLS
+========================================================= */
+.page-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.page-controls button {
+  background: #e0e0e0;
+  color: #222;
+}
+
+.page-controls button:hover {
+  background: #cfcfcf;
+}
+
+#pageIndicator {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* =========================================================
+   A4 PREVIEW
+========================================================= */
+.a4-preview {
+  width: 100%;
+  aspect-ratio: 210 / 297; /* A4 ratio */
+  padding: 10mm;
   border: 1px solid #ccc;
-  width: 210mm;
-  height: 297mm;
+  background: #ffffff;
+
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr); /* ✅ ENSURES 12 LABELS */
   gap: 5mm;
 }
 
+/* =========================================================
+   LABEL BOX
+========================================================= */
 .preview-label {
   border: 1px dashed #999;
   padding: 4mm;
   font-size: 11px;
+  background: #fafafa;
+  cursor: pointer;
+  overflow: hidden;
 }
 
-/* -----------------------------
-   MULTI-PAGE INDICATOR (FUTURE)
------------------------------- */
-.page-indicator {
-  margin-top: 15px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 500;
+.preview-label:hover {
+  background: #f0f8ff;
 }
 
-/* -----------------------------
-   RESPONSIVE (MOBILE SAFE)
------------------------------- */
-@media (max-width: 768px) {
-  .label-selector {
-    grid-template-columns: repeat(4, 1fr);
-  }
+/* Active label */
+.preview-label.active {
+  border: 2px solid #007bff;
+  background: #eef6ff;
+}
 
-  .container {
-    padding: 18px;
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 480px) {
-  .label-selector {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   button {
     width: 100%;
   }
 }
 
-/* -----------------------------
-   PRINT SETTINGS
------------------------------- */
+/* =========================================================
+   PRINT (FUTURE USE)
+========================================================= */
 @media print {
   body {
-    background: white;
+    background: #ffffff;
     padding: 0;
   }
 
-  .container,
   h1,
-  .btn-group {
+  .form-panel {
     display: none;
   }
 
+  .preview-panel {
+    box-shadow: none;
+    padding: 0;
+  }
+
   .a4-preview {
-    display: grid;
     border: none;
+    padding: 0;
   }
 }

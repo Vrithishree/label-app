@@ -1,113 +1,257 @@
+/* =========================================================
+   GLOBAL STATE
+========================================================= */
 
-// ----------------------------
-// GENERATE PDF
-// ----------------------------
-function generatePDF() {
-  const srNo = document.getElementById("srNo").value.trim();
-  const item = document.getElementById("item").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const size = document.getElementById("size").value.trim();
-  const packQty = document.getElementById("packQty").value.trim();
-  const copies = parseInt(document.getElementById("copies").value, 10);
+let currentPage = 1;
+let activeLabels = []; // <-- MULTI-SELECTION
 
-  // Get selected label positions
-  const selectedLabels = Array.from(
-    document.querySelectorAll('input[type="checkbox"]:checked')
-  ).map(cb => parseInt(cb.value, 10));
+/*
+labelsData = {
+  1: { 1:{}, 2:{}, ...12:{} },
+  2: { 1:{}, 2:{}, ...12:{} }
+}
+*/
+let labelsData = {};
 
-  // Basic validation
-  if (selectedLabels.length === 0) {
-    alert("Please select at least one label position.");
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function emptyLabel() {
+  return {
+    srNo: "",
+    item: "",
+    description: "",
+    size: "",
+    packQty: ""
+  };
+}
+
+function ensurePage(page) {
+  if (!labelsData[page]) {
+    labelsData[page] = {};
+    for (let i = 1; i <= 12; i++) {
+      labelsData[page][i] = emptyLabel();
+    }
+  }
+}
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+ensurePage(1);
+renderPreview();
+
+
+/* =========================================================
+   PREVIEW RENDERING
+========================================================= */
+
+function renderPreview() {
+  const container = document.getElementById("a4Preview");
+  container.innerHTML = "";
+
+  for (let i = 1; i <= 12; i++) {
+    const data = labelsData[currentPage][i];
+    const labelDiv = document.createElement("div");
+    labelDiv.className = "preview-label";
+
+    if (activeLabels.includes(i)) {
+      labelDiv.classList.add("active");
+    }
+
+    if (data.srNo || data.item || data.description || data.size || data.packQty) {
+      labelDiv.innerHTML = `
+        <strong>SR NO:</strong> ${data.srNo}<br>
+        <strong>ITEM:</strong> ${data.item}<br>
+        <strong>DESC:</strong> ${data.description}<br>
+        <strong>SIZE:</strong> ${data.size}<br>
+        <strong>PACK:</strong> ${data.packQty}
+      `;
+    } else {
+      labelDiv.innerText = `Label ${i}`;
+    }
+
+    labelDiv.onclick = () => toggleLabelSelection(i);
+    container.appendChild(labelDiv);
+  }
+
+  document.getElementById("pageIndicator").innerText = `Page ${currentPage}`;
+}
+
+
+/* =========================================================
+   LABEL SELECTION (MULTI)
+========================================================= */
+
+function toggleLabelSelection(labelNumber) {
+  const index = activeLabels.indexOf(labelNumber);
+
+  if (index === -1) {
+    activeLabels.push(labelNumber);
+  } else {
+    activeLabels.splice(index, 1);
+  }
+
+  // Load form values from the first selected label
+  if (activeLabels.length > 0) {
+    const d = labelsData[currentPage][activeLabels[0]];
+    srNo.value = d.srNo;
+    item.value = d.item;
+    description.value = d.description;
+    size.value = d.size;
+    packQty.value = d.packQty;
+  } else {
+    clearForm();
+  }
+
+  renderPreview();
+}
+
+
+/* =========================================================
+   SAVE (DONE BUTTON)
+========================================================= */
+
+function saveLabel() {
+  if (activeLabels.length === 0) {
+    alert("Select at least one label.");
     return;
   }
 
-  if (!copies || copies < 1) {
-    alert("Number of copies must be at least 1.");
-    return;
-  }
-
-  // Build final labels array (supports multi-page)
-  let labels = [];
-  for (let i = 0; i < copies; i++) {
-    labels.push(...selectedLabels);
-  }
-
-  const payload = {
-    srNo,
-    item,
-    description,
-    size,
-    packQty,
-    labels
+  const newData = {
+    srNo: srNo.value,
+    item: item.value,
+    description: description.value,
+    size: size.value,
+    packQty: packQty.value
   };
 
-  // Send to backend
-  fetch("/generate", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error("Failed to generate PDF");
-      }
-      return response.blob();
-    })
-    .then(blob => {
-      const url = window.URL.createObjectURL(blob);
+  activeLabels.forEach(labelNum => {
+    labelsData[currentPage][labelNum] = { ...newData };
+  });
 
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "labels.pdf";
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.URL.revokeObjectURL(url);
-    })
-    .catch(error => {
-      console.error(error);
-      alert("Something went wrong while generating the PDF.");
-    });
+  renderPreview();
 }
 
 
-// ----------------------------
-// CLEAR SELECTED LABELS
-// ----------------------------
-function clearSelectedLabels() {
-  const checkedBoxes = document.querySelectorAll(
-    'input[type="checkbox"]:checked'
-  );
+/* =========================================================
+   CLEAR FUNCTIONS
+========================================================= */
 
-  if (checkedBoxes.length === 0) {
-    alert("No selected labels to clear.");
+function clearActiveLabel() {
+  if (activeLabels.length === 0) return;
+
+  activeLabels.forEach(labelNum => {
+    labelsData[currentPage][labelNum] = emptyLabel();
+  });
+
+  clearForm();
+  renderPreview();
+}
+
+function clearPage() {
+  for (let i = 1; i <= 12; i++) {
+    labelsData[currentPage][i] = emptyLabel();
+  }
+
+  activeLabels = [];
+  clearForm();
+  renderPreview();
+}
+
+function clearAll() {
+  if (!confirm("Clear all pages?")) return;
+
+  labelsData = {};
+  currentPage = 1;
+  activeLabels = [];
+
+  ensurePage(1);
+  clearForm();
+  renderPreview();
+}
+
+
+/* =========================================================
+   PAGE NAVIGATION
+========================================================= */
+
+function nextPage() {
+  currentPage++;
+  ensurePage(currentPage);
+  activeLabels = [];
+
+  clearForm();
+  renderPreview();
+}
+
+function prevPage() {
+  if (currentPage === 1) return;
+
+  currentPage--;
+  activeLabels = [];
+
+  clearForm();
+  renderPreview();
+}
+
+function clearForm() {
+  srNo.value = "";
+  item.value = "";
+  description.value = "";
+  size.value = "";
+  packQty.value = "";
+}
+
+
+/* =========================================================
+   PDF GENERATION
+========================================================= */
+
+function generatePDF() {
+  let payload = [];
+
+  for (const page in labelsData) {
+    for (const position in labelsData[page]) {
+      const d = labelsData[page][position];
+
+      if (d.srNo || d.item || d.description || d.size || d.packQty) {
+        payload.push({
+          page: Number(page),
+          position: Number(position),
+          srNo: d.srNo,
+          item: d.item,
+          description: d.description,
+          size: d.size,
+          packQty: d.packQty
+        });
+      }
+    }
+  }
+
+  if (payload.length === 0) {
+    alert("No labels to generate.");
     return;
   }
 
-  checkedBoxes.forEach(cb => {
-    cb.checked = false;
-  });
-}
-
-
-// ----------------------------
-// CLEAR ALL (RESET FORM)
-// ----------------------------
-function clearAll() {
-  // Clear input fields
-  document.getElementById("srNo").value = "";
-  document.getElementById("item").value = "";
-  document.getElementById("description").value = "";
-  document.getElementById("size").value = "";
-  document.getElementById("packQty").value = "";
-  document.getElementById("copies").value = 1;
-
-  // Uncheck all label positions
-  document
-    .querySelectorAll('input[type="checkbox"]')
-    .forEach(cb => (cb.checked = false));
+  fetch("/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ labels: payload })
+  })
+    .then(res => res.blob())
+    .then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "labels.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    });
 }
