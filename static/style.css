@@ -1,31 +1,16 @@
-/* =========================================================
-   GLOBAL RESET
-========================================================= */
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   padding: 20px;
-  font-family: Arial, Helvetica, sans-serif;
-  background-color: #f2f2f2;
-  color: #222;
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
 }
 
-/* =========================================================
-   PAGE TITLE
-========================================================= */
 h1 {
   text-align: center;
-  font-size: 26px;
-  font-weight: 600;
-  margin-bottom: 20px;
 }
 
-/* =========================================================
-   MAIN LAYOUT
-========================================================= */
 .layout {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
@@ -34,222 +19,83 @@ h1 {
   margin: auto;
 }
 
-/* =========================================================
-   LEFT PANEL – FORM
-========================================================= */
-.form-panel {
-  background: #ffffff;
+.form-panel,
+.preview-panel {
+  background: white;
   padding: 20px;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.form-panel h2 {
-  margin-top: 0;
-  margin-bottom: 15px;
-  font-size: 18px;
 }
 
 .form-group {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 label {
-  display: block;
   font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 5px;
+  display: block;
+  margin-bottom: 4px;
 }
 
-input,
-textarea {
+input, textarea {
   width: 100%;
-  padding: 8px;
-  font-size: 14px;
-  border-radius: 4px;
-  border: 1px solid #ccc;
+  padding: 6px;
 }
 
-input:focus,
-textarea:focus {
-  outline: none;
-  border-color: #007bff;
-}
-
-textarea {
-  resize: vertical;
-}
-
-/* =========================================================
-   BUTTONS
-========================================================= */
-.btn-group {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 10px;
+.char-counter {
+  font-size: 12px;
+  color: #555;
+  text-align: right;
 }
 
 button {
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: 4px;
+  margin-top: 8px;
+  padding: 8px 14px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
-.btn-generate {
-  background-color: #007bff;
-  color: #ffffff;
-}
+.btn-generate { background: #007bff; color: white; }
+.btn-clear { background: #dc3545; color: white; }
+.btn-reset { background: #6c757d; color: white; }
 
-.btn-generate:hover {
-  background-color: #0056b3;
-}
-
-.btn-clear {
-  background-color: #dc3545;
-  color: #ffffff;
-}
-
-.btn-clear:hover {
-  background-color: #b02a37;
-}
-
-.btn-reset {
-  background-color: #6c757d;
-  color: #ffffff;
-}
-
-.btn-reset:hover {
-  background-color: #545b62;
-}
-
-/* =========================================================
-   HINT TEXT
-========================================================= */
-.hint {
-  margin-top: 12px;
-  font-size: 13px;
-  color: #555;
-}
-
-/* =========================================================
-   RIGHT PANEL – PREVIEW
-========================================================= */
-.preview-panel {
-  background: #ffffff;
-  padding: 20px;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.preview-panel h2 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  font-size: 18px;
-}
-
-/* =========================================================
-   PAGE CONTROLS
-========================================================= */
 .page-controls {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   margin-bottom: 10px;
 }
 
-.page-controls button {
-  background: #e0e0e0;
-  color: #222;
-}
-
-.page-controls button:hover {
-  background: #cfcfcf;
-}
-
-#pageIndicator {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-/* =========================================================
-   A4 PREVIEW
-========================================================= */
 .a4-preview {
-  width: 100%;
-  aspect-ratio: 210 / 297; /* A4 ratio */
+  aspect-ratio: 210 / 297;
   padding: 10mm;
-  border: 1px solid #ccc;
-  background: #ffffff;
-
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(6, 1fr); /* ✅ ENSURES 12 LABELS */
+  grid-template-rows: repeat(6, 1fr);
   gap: 5mm;
 }
 
-/* =========================================================
-   LABEL BOX
-========================================================= */
 .preview-label {
-  border: 1px dashed #999;
   padding: 4mm;
   font-size: 11px;
-  background: #fafafa;
-  cursor: pointer;
-  overflow: hidden;
+  border: 1px dotted #999;   /* PREVIEW ONLY */
 }
 
-.preview-label:hover {
-  background: #f0f8ff;
-}
-
-/* Active label */
 .preview-label.active {
-  border: 2px solid #007bff;
-  background: #eef6ff;
+  outline: 2px solid #007bff;
 }
 
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-@media (max-width: 1024px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  button {
-    width: 100%;
-  }
-}
-
-/* =========================================================
-   PRINT (FUTURE USE)
-========================================================= */
 @media print {
-  body {
-    background: #ffffff;
+  @page { size: A4; margin: 0; }
+
+  body, html {
+    margin: 0;
     padding: 0;
   }
 
-  h1,
-  .form-panel {
+  h1, .form-panel, .page-controls {
     display: none;
   }
 
-  .preview-panel {
-    box-shadow: none;
-    padding: 0;
-  }
-
-  .a4-preview {
-    border: none;
-    padding: 0;
+  .preview-label {
+    border: none !important;
   }
 }
+
